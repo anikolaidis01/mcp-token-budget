@@ -67,12 +67,25 @@ export function anthropicCounter(model = DEFAULT_MODEL, client?: Anthropic): Tok
   let ready: Promise<Anthropic> | undefined;
   const getClient = () => (ready ??= client ? Promise.resolve(client) : import("@anthropic-ai/sdk").then((m) => new m.default()));
   return async (tools) => {
-    const res = await (await getClient()).messages.countTokens({
-      model,
-      messages: [{ role: "user", content: "hi" }],
-      ...(tools.length ? { tools: tools as Anthropic.Tool[] } : {}),
-    });
-    return res.input_tokens;
+    try {
+      const res = await (await getClient()).messages.countTokens({
+        model,
+        messages: [{ role: "user", content: "hi" }],
+        ...(tools.length ? { tools: tools as Anthropic.Tool[] } : {}),
+      });
+      return res.input_tokens;
+    } catch (err) {
+      if ((err as { status?: number }).status === 400) {
+        const message = err instanceof Error ? err.message : String(err);
+        throw new Error(
+          `the token-counting API rejected a tool definition: ${message}
+` +
+            "MCP allows tool names and schemas the Claude API does not; agents usually rename such tools. " +
+            "Use the offline estimate for this server.",
+        );
+      }
+      throw err;
+    }
   };
 }
 

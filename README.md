@@ -8,7 +8,7 @@ Every MCP tool's name, description and JSON schema is sent to the model with eve
 - Playwright MCP: about 13,600 tokens across 21 tools
 - several servers together: tens of thousands of tokens before the first message
 
-Those tokens are paid on every turn and take room the agent could use for work. Server authors rarely see the number, because nothing in their workflow shows it. This tool puts it in the PR:
+Those tokens are paid on every turn and take room the agent could use for work. Server authors rarely see the number, because nothing in their workflow shows it. This tool puts it in the PR (example output; the numbers are illustrative):
 
 ```
 ### MCP token budget: `my-server 2.3.0`
@@ -40,6 +40,7 @@ mcp-token-budget --url http://localhost:3000/mcp          # Streamable HTTP
 ```
 
 ```
+# example output
 my-server 2.3.0: 37 tools, ≈8,412 tokens (29,442 chars)
 method: estimate (chars ÷ 3.5)
 
@@ -49,7 +50,7 @@ bulk_update       ≈1,210   14.4%    4,235
 …
 ```
 
-The server is started with your environment, asked for every page of `tools/list`, and shut down, including any child processes. No tool is ever called.
+The server is started with your environment and asked for every page of `tools/list`, then shut down. No tool is ever called. On Windows the whole process tree is stopped, so servers launched through `npx` or a `.cmd` wrapper don't linger. Elsewhere the server process itself is stopped.
 
 ## Use it in CI (GitHub Action)
 
@@ -111,6 +112,8 @@ Each tool is measured in the shape a Claude-based agent sends it to the model: `
 - **Shared overhead:** whatever no single tool owns, such as the tool-use instructions the API adds once when any tool is present.
 - **Requests:** a server with *n* tools takes *n* + 2 requests.
 - **Model:** counts are model-specific (default `claude-opus-5-5`; change it with `--model`).
+- **Testing:** exact mode's arithmetic is unit-tested against a mocked counter. It hasn't yet been run against the live API in this repository's CI, because that needs a key.
+- **Rejected names:** MCP allows tool names the API may reject. If that happens, the error says so; use the offline estimate for that server.
 
 The report records how it was measured. A baseline made one way is never compared with a run made another way; the tool refuses with an error instead of showing a fake diff.
 
