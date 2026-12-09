@@ -77,7 +77,7 @@ runs:
           echo "path=$file" >> "$GITHUB_OUTPUT"
         elif [ -f "$BASELINE" ]; then
           echo "Using checked-out baseline $BASELINE"
-          echo "path=$BASELINE" >> "$GITHUB_OUTPUT"
+          echo "path=$(realpath "$BASELINE")" >> "$GITHUB_OUTPUT"
         else
           echo "No baseline found at $BASELINE; reporting without a comparison."
         fi
@@ -127,7 +127,7 @@ runs:
           node -e '
             const a = require(process.argv[1]), b = require(process.argv[2]);
             console.log("delta=" + (b.total.tokens - a.total.tokens));
-          ' "$(realpath "$IN_BASELINE")" "$RUNNER_TEMP/mcp-token-budget-head.json" >> "$GITHUB_OUTPUT"
+          ' "$IN_BASELINE" "$RUNNER_TEMP/mcp-token-budget-head.json" >> "$GITHUB_OUTPUT"
         fi
         echo "over-budget=$([ $code -eq 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
         echo "code=$code" >> "$GITHUB_OUTPUT"
