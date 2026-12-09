@@ -1,0 +1,39 @@
+[
+  {
+    "name": "search_issues",
+    "title": "Search issues",
+    "description": "Search issues and pull requests across repositories using the issue search syntax. Returns up to 100 results per page with title, state, labels and author.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "description": "Search query, e.g. 'is:open label:bug repo:owner/name'" },
+        "sort": { "type": "string", "enum": ["created", "updated", "comments"], "description": "Sort field" },
+        "order": { "type": "string", "enum": ["asc", "desc"] },
+        "page": { "type": "integer", "minimum": 1 },
+        "perPage": { "type": "integer", "minimum": 1, "maximum": 100 }
+      },
+      "required": ["query"]
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "create_issue",
+    "description": "Create a new issue in a repository.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string" },
+        "repo": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string", "description": "Markdown body" },
+        "labels": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["owner", "repo", "title"]
+    }
+  },
+  {
+    "name": "ping",
+    "description": "Check the server is alive.",
+    "inputSchema": { "type": "object", "properties": {} }
+  }
+]
