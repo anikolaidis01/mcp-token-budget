@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import type { McpTool, ServerInfo } from "./mcp.ts";
 
 /** The tool definition an agent sends to the model: what actually occupies context. */
@@ -59,10 +59,15 @@ export function estimate(tools: McpTool[], server: ServerInfo, charsPerToken = D
 /** Counts input tokens for a request carrying these tools. Injected so tests need no network. */
 export type TokenCounter = (tools: ModelTool[]) => Promise<number>;
 
-/** A counter backed by the Claude token-counting API (free, rate-limited). */
-export function anthropicCounter(model = DEFAULT_MODEL, client = new Anthropic()): TokenCounter {
+/**
+ * A counter backed by the Claude token-counting API (free, rate-limited). The SDK is loaded
+ * on first use so offline runs don't pay its start-up cost.
+ */
+export function anthropicCounter(model = DEFAULT_MODEL, client?: Anthropic): TokenCounter {
+  let ready: Promise<Anthropic> | undefined;
+  const getClient = () => (ready ??= client ? Promise.resolve(client) : import("@anthropic-ai/sdk").then((m) => new m.default()));
   return async (tools) => {
-    const res = await client.messages.countTokens({
+    const res = await (await getClient()).messages.countTokens({
       model,
       messages: [{ role: "user", content: "hi" }],
       ...(tools.length ? { tools: tools as Anthropic.Tool[] } : {}),

@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 
 /** A tool definition as an MCP server returns it from `tools/list`. */
@@ -46,8 +45,11 @@ export async function listServerTools(target: ServerTarget, options: ListToolsOp
   let stdio: StdioClientTransport | undefined;
 
   if ("url" in target) {
+    // Transports are loaded on demand: each costs noticeable start-up time.
+    const { StreamableHTTPClientTransport } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
     transport = new StreamableHTTPClientTransport(new URL(target.url), { requestInit: { headers: target.headers } });
   } else {
+    const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
     stdio = new StdioClientTransport({
       command: target.command,
       args: target.args ?? [],
