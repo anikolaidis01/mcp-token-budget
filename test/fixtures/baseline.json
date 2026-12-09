@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "method": {
+    "kind": "estimate",
+    "charsPerToken": 3.5
+  },
+  "server": {
+    "name": "fixture-server",
+    "version": "1.2.3"
+  },
+  "total": {
+    "tools": 3,
+    "chars": 1045,
+    "tokens": 299
+  },
+  "tools": [
+    {
+      "name": "search_issues",
+      "chars": 595,
+      "tokens": 170
+    },
+    {
+      "name": "create_issue",
+      "chars": 343,
+      "tokens": 98
+    },
+    {
+      "name": "ping",
+      "chars": 107,
+      "tokens": 31
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Smoke-test the built CLI
+        run: node dist/cli.js -- node test/fixtures/server.mjs
+
+  # The published/installed package supports Node 20; tests need 22.18+ (type stripping).
+  build-node20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: node dist/cli.js -- node test/fixtures/server.mjs
+
+  # Runs this repository's own action against the fixture server, as a user's workflow would.
+  action-self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - id: budget
+        uses: ./
+        with:
+          command: node test/fixtures/server.mjs
+          baseline: test/fixtures/baseline.json
+          max-total: "1000"
+          max-increase: "200"
+          comment-id: self-test
+      - name: Check outputs
+        env:
+          TOTAL: ${{ steps.budget.outputs.total-tokens }}
+          DELTA: ${{ steps.budget.outputs.delta }}
+          OVER: ${{ steps.budget.outputs.over-budget }}
+        run: |
+          echo "total=$TOTAL delta=$DELTA over=$OVER"
+          [ -n "$TOTAL" ] && [ "$OVER" = "false" ] && [ -n "$DELTA" ]
