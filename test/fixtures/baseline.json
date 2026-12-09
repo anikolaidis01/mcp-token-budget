@@ -10,8 +10,8 @@
   },
   "total": {
     "tools": 3,
-    "chars": 1045,
-    "tokens": 299
+    "chars": 1090,
+    "tokens": 312
   },
   "tools": [
     {
@@ -21,8 +21,8 @@
     },
     {
       "name": "create_issue",
-      "chars": 343,
-      "tokens": 98
+      "chars": 388,
+      "tokens": 111
     },
     {
       "name": "ping",
