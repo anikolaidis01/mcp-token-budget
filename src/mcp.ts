@@ -95,8 +95,10 @@ export async function listServerTools(target: ServerTarget, options: ListToolsOp
     throw new Error(`${err instanceof Error ? err.message : String(err)}${detail}`);
   } finally {
     clearTimeout(timer);
+    // On Windows, kill the whole tree first, while it is still intact: once the SDK has stopped
+    // the direct child (e.g. cmd.exe for npx), its children can no longer be found from its PID.
+    if (pid !== null && process.platform === "win32") killWindowsTree(pid);
     await client.close().catch(() => {});
-    if (pid !== null) killTree(pid);
   }
 }
 
@@ -111,20 +113,13 @@ function definedEnv(env: NodeJS.ProcessEnv): Record<string, string> {
 }
 
 /**
- * Make sure no server process outlives the measurement. The SDK stops the direct child, but on
- * Windows a server started through `npx`/`cmd` leaves grandchildren behind unless the tree is killed.
+ * The SDK stops only the direct child. On Windows, servers started through `npx` or a `.cmd`
+ * wrapper run as grandchildren and would survive (and keep our stdio pipes open), so the tree
+ * is killed. Only called while the PID is still alive, so a reused PID is never targeted.
  */
-function killTree(pid: number): void {
-  if (!isAlive(pid) && process.platform !== "win32") return;
-  if (process.platform === "win32") {
-    spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
-  } else {
-    try {
-      process.kill(pid, "SIGKILL");
-    } catch {
-      // already gone
-    }
-  }
+function killWindowsTree(pid: number): void {
+  if (!isAlive(pid)) return;
+  spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
 }
 
 function isAlive(pid: number): boolean {
