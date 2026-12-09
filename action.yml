@@ -7,50 +7,50 @@ branding:
 
 inputs:
   command:
-    description: Command that starts your stdio MCP server, e.g. "node build/index.js". Split on whitespace; arguments with spaces are not supported. Use either command or url.
+    description: 'Command that starts your stdio MCP server, e.g. "node build/index.js". Split on whitespace; arguments with spaces are not supported. Use either command or url.'
     required: false
   url:
-    description: URL of a running Streamable HTTP MCP server (start it in an earlier step).
+    description: 'URL of a running Streamable HTTP MCP server (start it in an earlier step).'
     required: false
   baseline:
-    description: Path of the committed baseline report. On pull requests the base branch's copy is used; otherwise the checked-out copy. Create it with `npx github:anikolaidis01/mcp-token-budget --out mcp-token-budget.json -- <your command>`.
+    description: 'Path of the committed baseline report. On pull requests the base branch''s copy is used; otherwise the checked-out copy. Create it with `npx github:anikolaidis01/mcp-token-budget --out mcp-token-budget.json -- <your command>`.'
     required: false
     default: mcp-token-budget.json
   max-total:
-    description: Fail if all tool definitions together exceed this many tokens.
+    description: 'Fail if all tool definitions together exceed this many tokens.'
     required: false
   max-tool:
-    description: Fail if any single tool exceeds this many tokens.
+    description: 'Fail if any single tool exceeds this many tokens.'
     required: false
   max-increase:
-    description: Fail if the total grows by more than this many tokens compared with the baseline.
+    description: 'Fail if the total grows by more than this many tokens compared with the baseline.'
     required: false
   exact:
-    description: Use the Claude token-counting API for exact counts ("true"/"false"). Needs ANTHROPIC_API_KEY in the step's env. The baseline must be measured the same way.
+    description: 'Use the Claude token-counting API for exact counts ("true"/"false"). Needs ANTHROPIC_API_KEY in the step''s env. The baseline must be measured the same way.'
     required: false
     default: "false"
   model:
-    description: Model for exact counting.
+    description: 'Model for exact counting.'
     required: false
   working-directory:
-    description: Directory to start the server in.
+    description: 'Directory to start the server in.'
     required: false
     default: .
   comment:
-    description: Post or update a PR comment with the result ("true"/"false"). Needs `pull-requests: write`; skipped with a warning when the token cannot comment (e.g. PRs from forks).
+    description: 'Post or update a PR comment with the result ("true"/"false"). Needs `pull-requests: write`; skipped with a warning when the token cannot comment (e.g. PRs from forks).'
     required: false
     default: "true"
   comment-id:
-    description: Distinguishes comments when one workflow measures several servers.
+    description: 'Distinguishes comments when one workflow measures several servers.'
     required: false
     default: default
 
 outputs:
   total-tokens:
-    description: Total tokens of all tool definitions.
+    description: 'Total tokens of all tool definitions.'
     value: ${{ steps.measure.outputs.total-tokens }}
   delta:
-    description: Change in total tokens vs the baseline (empty without a baseline).
+    description: 'Change in total tokens vs the baseline (empty without a baseline).'
     value: ${{ steps.measure.outputs.delta }}
   over-budget:
     description: '"true" when a budget was exceeded.'
