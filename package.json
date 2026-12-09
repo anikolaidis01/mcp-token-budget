@@ -1,0 +1,62 @@
+{
+  "name": "mcp-token-budget",
+  "version": "0.1.0",
+  "description": "Measure how many tokens an MCP server's tool definitions cost an agent before it does anything, and keep that number in check in CI (like a bundle-size limit, for MCP).",
+  "type": "module",
+  "license": "MIT",
+  "author": "anikolaidis01",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anikolaidis01/mcp-token-budget.git"
+  },
+  "homepage": "https://github.com/anikolaidis01/mcp-token-budget#readme",
+  "bugs": {
+    "url": "https://github.com/anikolaidis01/mcp-token-budget/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tokens",
+    "context-window",
+    "llm",
+    "claude",
+    "agents",
+    "github-action",
+    "ci",
+    "budget"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "mcp-token-budget": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
