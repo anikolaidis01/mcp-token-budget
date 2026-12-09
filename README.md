@@ -72,8 +72,8 @@ The server is started with your environment and asked for every page of `tools/l
      budget:
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v4
-         - uses: actions/setup-node@v4
+         - uses: actions/checkout@v5
+         - uses: actions/setup-node@v5
            with: { node-version: 22 }
          - run: npm ci && npm run build
          - uses: anikolaidis01/mcp-token-budget@main
