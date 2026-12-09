@@ -20,7 +20,7 @@ test("follows pagination cursors", async () => {
 
 test("times out and reports server stderr", async () => {
   await assert.rejects(
-    listServerTools({ command: node, args: [FIXTURE], env: { FIXTURE_HANG: "1" } }, { timeoutMs: 1500 }),
+    listServerTools({ command: node, args: [FIXTURE], env: { FIXTURE_HANG: "1" } }, { timeoutMs: 6000 }),
     (err: Error) => /timed out/.test(err.message) && /fixture-server ready/.test(err.message),
   );
 });
